@@ -66,9 +66,9 @@ export const Lobby: React.FC<LobbyProps> = ({ state, dispatch }) => {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-8">
-      <div className="z-20 flex w-full max-w-4xl flex-col gap-8 rounded-3xl bg-blue-900/85 p-10 text-white shadow-2xl backdrop-blur">
-        {/* QR и инструкция */}
-        <div className="flex flex-wrap items-center justify-between gap-8">
+      <div className="z-20 flex w-full max-w-6xl flex-col gap-8 rounded-3xl bg-blue-900/85 p-10 text-white shadow-2xl backdrop-blur">
+        {/* QR крупно справа, текст слева */}
+        <div className="flex flex-wrap items-center justify-between gap-10">
           <div className="max-w-xl space-y-6">
             <h1 className="font-bernier text-7xl drop-shadow-2xl">Своя игра</h1>
             <p className="text-2xl">
@@ -90,8 +90,8 @@ export const Lobby: React.FC<LobbyProps> = ({ state, dispatch }) => {
               </button>
             </div>
           </div>
-          <div className="mx-auto rounded-3xl bg-white p-5 shadow-xl">
-            <QRCodeSVG value={controllerUrl} size={216} level="M" />
+          <div className="mx-auto shrink-0 rounded-3xl bg-white p-6 shadow-xl">
+            <QRCodeSVG value={controllerUrl} size={320} level="M" />
           </div>
         </div>
 

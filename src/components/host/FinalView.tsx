@@ -66,7 +66,8 @@ const Confetti: React.FC = () => {
   );
 };
 
-const PODIUM_HEIGHTS = ["h-36", "h-56", "h-28", "h-24"];
+/** Высоты блоков пьедестала по местам: 1-е самое высокое, 2-е ниже, 3-е самое низкое */
+const PODIUM_HEIGHTS = ["h-56", "h-40", "h-28"];
 
 export const FinalView: React.FC<FinalViewProps> = ({ state, dispatch }) => {
   if (state.teams.length === 0) return null;
@@ -113,30 +114,42 @@ export const FinalView: React.FC<FinalViewProps> = ({ state, dispatch }) => {
         <div className="font-bernier text-6xl">{winner.score} очков</div>
       </motion.div>
 
-      {/* Подиум */}
-      <div className="relative z-10 flex items-end justify-center gap-4">
+      {/* Подиум: названия — над блоками тёмным шрифтом (светлый фон) */}
+      <div className="relative z-10 flex items-end justify-center gap-6">
         {podium.map((team, index) => {
           const place = sorted.findIndex((t) => t.id === team.id) + 1;
           return (
-            <motion.div
-              key={team.id}
-              initial={{ scaleY: 0, opacity: 0 }}
-              animate={{ scaleY: 1, opacity: 1 }}
-              transition={{
-                delay: 0.7 + index * 0.25,
-                type: "spring",
-                stiffness: 120,
-                damping: 14,
-              }}
-              style={{ transformOrigin: "bottom" }}
-              className={`flex w-64 flex-col items-center justify-end gap-2 rounded-t-3xl px-4 pb-4 text-white shadow-2xl ${
-                PODIUM_HEIGHTS[Math.min(place - 1, PODIUM_HEIGHTS.length - 1)]
-              } ${place === 1 ? "bg-amber-500" : "bg-blue-900/90"}`}
-            >
-              <div className="font-bernier text-3xl">{team.name}</div>
-              <div className="font-bernier text-5xl">{team.score}</div>
-              <div className="font-bernier text-5xl opacity-60">{place}</div>
-            </motion.div>
+            <div key={team.id} className="flex w-72 flex-col items-center">
+              {/* Название и счёт: на светлом фоне, тёмным шрифтом */}
+              <div className="flex min-h-40 w-full flex-col items-center justify-end gap-1 px-2">
+                <div className="font-bernier line-clamp-2 text-center text-3xl leading-tight text-blue-900 drop-shadow-lg">
+                  {team.name}
+                </div>
+                <div className="font-bernier text-4xl text-blue-900 drop-shadow-lg">
+                  {team.score}
+                </div>
+              </div>
+
+              {/* Блок пьедестала: только номер места */}
+              <motion.div
+                initial={{ scaleY: 0, opacity: 0 }}
+                animate={{ scaleY: 1, opacity: 1 }}
+                transition={{
+                  delay: 0.7 + index * 0.25,
+                  type: "spring",
+                  stiffness: 120,
+                  damping: 14,
+                }}
+                style={{ transformOrigin: "bottom" }}
+                className={`flex w-full items-end justify-center rounded-t-3xl pb-2 shadow-2xl ${
+                  PODIUM_HEIGHTS[Math.min(place - 1, PODIUM_HEIGHTS.length - 1)]
+                } ${place === 1 ? "bg-amber-500" : "bg-blue-900/90"}`}
+              >
+                <span className="font-bernier text-6xl text-white opacity-70">
+                  {place}
+                </span>
+              </motion.div>
+            </div>
           );
         })}
       </div>
