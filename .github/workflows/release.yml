@@ -1,0 +1,94 @@
+name: Release build
+
+# Выпуск портативной сборки «как own-game-build» в ZIP:
+# - пуш в main        → ZIP-артефакт во вкладке Actions
+# - тег v*            → GitHub Release с вложенным ZIP
+# - вручную           → из кнопки Run workflow
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  # Версия портативного Node.js в runtime/ (https://nodejs.org/dist/)
+  NODE_RUNTIME_VERSION: "22.14.0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Портативная сборка (Windows)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js для сборки
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Установка зависимостей
+        run: npm ci
+
+      - name: Сборка (клиент + сервер)
+        run: npm run build
+
+      - name: Портативный Node.js (runtime/node.exe)
+        run: |
+          curl -fsSL -o node-runtime.zip \
+            "https://nodejs.org/dist/v${NODE_RUNTIME_VERSION}/node-v${NODE_RUNTIME_VERSION}-win-x64.zip"
+          mkdir -p package/own-game/runtime
+          unzip -j node-runtime.zip \
+            "node-v${NODE_RUNTIME_VERSION}-win-x64/node.exe" \
+            -d package/own-game/runtime
+          ls -lh package/own-game/runtime/node.exe
+
+      - name: Сборка пакета (аналог own-game-build)
+        run: |
+          mkdir -p package/own-game
+          cp -r dist server-dist public package/own-game/
+          cp START.bat README.md ИНСТРУКЦИЯ.md package/own-game/
+          ls package/own-game
+
+      - name: ZIP-архив
+        run: |
+          cd package
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            NAME="own-game-${GITHUB_REF_NAME}-win-portable.zip"
+          else
+            NAME="own-game-main-${GITHUB_SHA::7}-win-portable.zip"
+          fi
+          zip -r "../${NAME}" own-game
+          echo "ZIP_NAME=${NAME}" >> "$GITHUB_ENV"
+          ls -lh "../${NAME}"
+
+      - name: Загрузка артефакта (ветка main)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: own-game-win-portable
+          path: ${{ env.ZIP_NAME }}
+          retention-days: 30
+
+      - name: Загрузка артефакта (ручной запуск)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: own-game-win-portable
+          path: ${{ env.ZIP_NAME }}
+          retention-days: 7
+
+      - name: GitHub Release (тег v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP_NAME }}
+          generate_release_notes: true
