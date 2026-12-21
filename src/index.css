@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Borsok';
+  src: url('/fonts/ofont.ru_Borsok.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Bernier Shade';
+  src: url('/fonts/BERNIER_Shade.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+* {
+  font-family: 'Borsok', sans-serif;
+}
+
+.font-bernier {
+  font-family: 'Bernier Shade', sans-serif;
+}
