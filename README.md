@@ -40,6 +40,14 @@ npm start        # или START.bat — сервер + браузер
 
 Телефоны и ноутбук должны быть в одной Wi-Fi сети. Подробности — в [ИНСТРУКЦИЯ.md](./ИНСТРУКЦИЯ.md).
 
+## Автоматические релизы (CI)
+
+- **пуш в `main`** — собирает ZIP-артефакт `own-game-win-portable` во вкладке [Actions](https://github.com/hxxdraised/own-game/actions) (хранится 30 дней)
+- **тег `v*`** (например, `git tag v0.2.0 && git push origin v0.2.0`) — создаёт [GitHub Release](https://github.com/hxxdraised/own-game/releases) с вложенным `own-game-vX.Y.Z-win-portable.zip` и авто-заметками
+- вручную — кнопка «Run workflow» в Actions
+
+В ZIP — портативная сборка: `dist`, `server-dist`, `public`, `runtime/node.exe`, `START.bat`, `README`, `ИНСТРУКЦИЯ`. Распаковать на любой Windows-ПК и запустить `START.bat` — Node.js и npm не нужны (портативный Node скачивается CI с nodejs.org, версия закреплена в `.github/workflows/release.yml`).
+
 ## Содержимое игры
 
 Вопросы, темы и раунды задаются в `public/questions.yml`.
