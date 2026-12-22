@@ -756,63 +756,35 @@ interface TreeProps {
   onAddAuctionRound: () => void;
 }
 
-/** Строка раунда в дереве: перетаскивается за ручку (кроме аукциона) */
-const SidebarRoundItem: React.FC<{
+/** Строка раунда-аукциона в дереве: без перетаскивания, всегда последняя */
+const AuctionRoundRow: React.FC<{
   round: DraftRound;
   index: number;
   active: boolean;
   problemsCount: number;
   onGoToRound: (index: number) => void;
-  children?: React.ReactNode;
-}> = ({ round, index, active, problemsCount, onGoToRound, children }) => {
-  const dragControls = useDragControls();
-  const isAuction = round.type === "auction";
+}> = ({ round, index, active, problemsCount, onGoToRound }) => (
+  <div
+    onClick={() => onGoToRound(index)}
+    className={cn(
+      "flex w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-2 text-left text-lg transition-colors",
+      active ? "bg-blue-600 text-white" : "text-blue-100 hover:bg-blue-800/60",
+    )}
+  >
+    <span className="flex size-7 shrink-0 items-center justify-center text-amber-400">
+      <Gavel size={18} />
+    </span>
 
-  return (
-    <div>
-      <div
-        onClick={() => onGoToRound(index)}
-        className={cn(
-          "flex w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-2 text-left text-lg transition-colors",
-          active
-            ? "bg-blue-600 text-white"
-            : "text-blue-100 hover:bg-blue-800/60",
-        )}
-      >
-        {isAuction ? (
-          <span className="flex size-7 shrink-0 items-center justify-center text-amber-400">
-            <Gavel size={18} />
-          </span>
-        ) : (
-          <button
-            className="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-blue-400 transition-colors hover:bg-blue-800 hover:text-blue-200 active:cursor-grabbing"
-            title="Перетащите, чтобы поменять порядок раундов"
-            onClick={stop}
-            onPointerDown={(event) => dragControls.start(event)}
-          >
-            <GripVertical size={16} />
-          </button>
-        )}
+    <span className="truncate">
+      {round.name.trim() || `Раунд ${index + 1}`}
+    </span>
 
-        <span className="truncate">
-          {round.name.trim() || `Раунд ${index + 1}`}
-        </span>
-
-        <span className="ml-auto shrink-0 rounded-md bg-blue-800 px-1.5 text-sm text-blue-300">
-          {isAuction
-            ? "1"
-            : round.themes.reduce(
-                (sum, theme) => sum + theme.questions.length,
-                0,
-              )}
-        </span>
-        <ProblemsBadge count={problemsCount} />
-      </div>
-
-      {!isAuction && children}
-    </div>
-  );
-};
+    <span className="ml-auto shrink-0 rounded-md bg-blue-800 px-1.5 text-sm text-blue-300">
+      1
+    </span>
+    <ProblemsBadge count={problemsCount} />
+  </div>
+);
 
 /** Обёртка для Reorder.Item строки раунда (только обычные раунды) */
 const DraggableRoundRow: React.FC<{
@@ -978,7 +950,7 @@ const SidebarTree: React.FC<TreeProps> = ({
         {auctionRounds.map((round) => {
           const index = draft.rounds.indexOf(round);
           return (
-            <SidebarRoundItem
+            <AuctionRoundRow
               key={round.id}
               round={round}
               index={index}

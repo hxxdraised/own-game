@@ -228,21 +228,22 @@ export const AuctionResultsView: React.FC<AuctionViewProps> = ({
 }) => {
   const auction = state.auction;
   const round = state.board.rounds[state.currentRound];
-  if (!auction || !round) return null;
-
-  const ordered = revealOrder(state.teams);
-  const revealIndex = auction.revealIndex;
+  const ordered = auction ? revealOrder(state.teams) : [];
+  const revealIndex = auction?.revealIndex ?? 0;
   const allRevealed = revealIndex >= ordered.length;
 
   // Автопрокрутка: ведущий может ускорить кнопкой «Далее»
+  // (хук объявлен до раннего return — правила hooks)
   useEffect(() => {
-    if (allRevealed) return;
+    if (!auction || allRevealed) return;
     const timer = window.setTimeout(() => {
       playSound("buzz");
       dispatch({ type: "revealNext" });
     }, REVEAL_STEP_MS);
     return () => window.clearTimeout(timer);
-  }, [revealIndex, allRevealed, dispatch]);
+  }, [auction, revealIndex, allRevealed, dispatch]);
+
+  if (!auction || !round) return null;
 
   const revealNextNow = () => {
     if (allRevealed) return;
@@ -336,9 +337,10 @@ const AuctionJudging: React.FC<{
   roundAnswer: string;
 }> = ({ state, dispatch, ordered, roundQuestion, roundAnswer }) => {
   const auction = state.auction;
-  if (!auction) return null;
-
+  // хук до раннего return — правила hooks
   const [correctIds, setCorrectIds] = useState<Set<string>>(new Set());
+
+  if (!auction) return null;
 
   const toggle = (teamId: string) => {
     setCorrectIds((current) => {

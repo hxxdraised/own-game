@@ -166,7 +166,10 @@ export const ControllerPage: React.FC = () => {
   const state = view as ControllerState | null;
 
   const storageKey = `own-game:team:${token}`;
-  const [nameInput, setNameInput] = useState("");
+  // Имя предзаполнено из прошлой игры — после «Новая игра» достаточно нажать кнопку
+  const [nameInput, setNameInput] = useState(
+    () => localStorage.getItem(storageKey) ?? "",
+  );
   const autoJoinDoneRef = useRef(false);
 
   const myTeam = state?.teams.find((team) => team.id === teamId) ?? null;
