@@ -48,6 +48,21 @@ npm start        # или START.bat — сервер + браузер
 
 В ZIP — портативная сборка: `dist`, `server-dist`, `public`, `runtime/node.exe`, `START.bat`, `README`, `ИНСТРУКЦИЯ`. Распаковать на любой Windows-ПК и запустить `START.bat` — Node.js и npm не нужны (портативный Node скачивается CI с nodejs.org, версия закреплена в `.github/workflows/release.yml`).
 
+## Процесс разработки
+
+Работа идёт в ветке **`dev`**. Изменения попадают в `main` через Pull Request
+([compare `main...dev`](https://github.com/hxxdraised/own-game/compare/main...dev)) —
+CI проверяет сборку прямо в PR. После мержа:
+
+- пуш в `main` (мерж PR) → свежий ZIP-артефакт во вкладке Actions;
+- релиз — тегом с `main`:
+
+```bash
+git checkout main && git pull
+git tag v0.2.0
+git push origin v0.2.0
+```
+
 ## Содержимое игры
 
 Вопросы, темы и раунды задаются в `public/questions.yml`.
